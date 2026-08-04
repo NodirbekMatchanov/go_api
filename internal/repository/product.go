@@ -1,24 +1,10 @@
 package repository
 
 import (
-	"database/sql"
-	"errors"
 	"go_order_service/internal/models"
 )
 
-type ProductRepository struct {
-	db *sql.DB
-}
-
-func NewProductRepository(db *sql.DB) (*ProductRepository, error) {
-	if db == nil {
-		return nil, errors.New("подключение к БД не может быть nil")
-	}
-
-	return &ProductRepository{db: db}, nil
-}
-
-func (repo *ProductRepository) GetProducts() ([]models.Product, error) {
+func (repo *Repository) GetProducts() ([]models.Product, error) {
 	query := "Select id, title, price from products where true"
 
 	rows, errors := repo.db.Query(query)
@@ -44,4 +30,15 @@ func (repo *ProductRepository) GetProducts() ([]models.Product, error) {
 	}
 
 	return productList, nil
+}
+
+func (repo *Repository) GetProductByID(productID int) (*models.Product, error) {
+	query := "Select id, title, price from products where id = $1"
+	row := repo.db.QueryRow(query, productID)
+	product := models.Product{}
+	err := row.Scan(&product.ID, &product.Price, &product.Title)
+	if err != nil {
+		return nil, err
+	}
+	return &product, nil
 }
